@@ -1,37 +1,10 @@
 # ==========================================================
-# 20-BUS TRANSMISSION SYSTEM — CALIBRATED FOR MARKET REALISM
-# ==========================================================
-#
-# KEY CHANGES FROM PREVIOUS VERSION:
-#
-# 1. TIGHTER GENERATION CAPACITY
-#    Previous: 5 gens × 320 MW offers = 1600 MW >> 1025 MW load
-#    → solver never needed expensive blocks → flat LMPs
-#    New: 5 gens × ~230 MW offers = ~1150 MW ≈ 1025 MW + 12% reserve
-#    → peaking blocks actually clear at peak hours → LMP variation
-#
-# 2. DIFFERENTIATED GENERATOR COSTS BY ZONE
-#    Buses 1,5 (Zone A): cheap baseload  $18-28/MWh
-#    Bus 9    (Zone B): mid-merit        $28-42/MWh
-#    Bus 14   (Zone C): mid-merit        $30-45/MWh
-#    Bus 17   (Zone D): peaker           $38-60/MWh
-#    → LMPs will vary by zone depending on which unit is marginal
-#
-# 3. TIGHTER INTER-ZONAL LIMITS ON KEY CORRIDORS
-#    Zone A→C (branch 7, 8, 9): 70 MW limit
-#    Zone A→B (branch 34, 35): 80 MW limit
-#    → forces expensive local generation, creates nodal price spread
-#
-# 4. ASYMMETRIC LOAD DISTRIBUTION
-#    Zone C and D have heavier loads (industrial)
-#    Zone A and B have lighter loads (generation-heavy)
-#    → natural direction for congestion: gen zones → load zones
-#
+# 20-BUS TRANSMISSION SYSTEM — CALIBRATED
 # ==========================================================
 
-from software.core_power_system.utils.power_system_case import PowerSystemCase
-from software.core_power_system.utils.bus import Bus
-from software.core_power_system.utils.branch import Branch
+from core_power_system.utils.power_system_case import PowerSystemCase
+from core_power_system.utils.bus import Bus
+from core_power_system.utils.branch import Branch
 
 # ==========================================================
 # BASE PARAMETERS
