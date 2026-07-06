@@ -1,0 +1,492 @@
+{
+  "meta": {
+    "version": "1.0",
+    "description": "Post-settlement state",
+    "count": 11
+  },
+  "participants": [
+    {
+      "type": "genco",
+      "participant_id": "GEN-NW",
+      "name": "GenCo-NorthWest",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "generator_buses": [
+        1,
+        5
+      ],
+      "energy_offers": {
+        "1": [
+          [
+            120.0,
+            18.0
+          ],
+          [
+            120.0,
+            28.0
+          ],
+          [
+            80.0,
+            42.0
+          ]
+        ],
+        "5": [
+          [
+            120.0,
+            20.0
+          ],
+          [
+            120.0,
+            30.0
+          ],
+          [
+            80.0,
+            45.0
+          ]
+        ]
+      },
+      "da_revenue": 0.0,
+      "rt_revenue": 0.0,
+      "energy_revenue": 0.0,
+      "production_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "genco",
+      "participant_id": "GEN-NE",
+      "name": "GenCo-NorthEast",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "generator_buses": [
+        9
+      ],
+      "energy_offers": {
+        "9": [
+          [
+            130.0,
+            25.0
+          ],
+          [
+            130.0,
+            38.0
+          ],
+          [
+            60.0,
+            55.0
+          ]
+        ]
+      },
+      "da_revenue": 0.0,
+      "rt_revenue": 0.0,
+      "energy_revenue": 0.0,
+      "production_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "genco",
+      "participant_id": "GEN-SW",
+      "name": "GenCo-SouthWest",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "generator_buses": [
+        14
+      ],
+      "energy_offers": {
+        "14": [
+          [
+            130.0,
+            27.0
+          ],
+          [
+            130.0,
+            40.0
+          ],
+          [
+            60.0,
+            58.0
+          ]
+        ]
+      },
+      "da_revenue": 0.0,
+      "rt_revenue": 0.0,
+      "energy_revenue": 0.0,
+      "production_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "genco",
+      "participant_id": "GEN-SE",
+      "name": "GenCo-SouthEast",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "generator_buses": [
+        17
+      ],
+      "energy_offers": {
+        "17": [
+          [
+            120.0,
+            32.0
+          ],
+          [
+            120.0,
+            48.0
+          ],
+          [
+            80.0,
+            65.0
+          ]
+        ]
+      },
+      "da_revenue": 0.0,
+      "rt_revenue": 0.0,
+      "energy_revenue": 0.0,
+      "production_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "lse",
+      "participant_id": "LSE-A",
+      "name": "LSE-ZoneA",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "load_buses": [
+        2,
+        3,
+        4
+      ],
+      "energy_bids": {
+        "2": [
+          [
+            35.0,
+            80.0
+          ],
+          [
+            15.0,
+            35.0
+          ]
+        ],
+        "3": [
+          [
+            35.0,
+            75.0
+          ],
+          [
+            15.0,
+            30.0
+          ]
+        ],
+        "4": [
+          [
+            56.0,
+            85.0
+          ],
+          [
+            24.0,
+            40.0
+          ]
+        ]
+      },
+      "da_cost": 0.0,
+      "rt_cost": 0.0,
+      "energy_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "lse",
+      "participant_id": "LSE-B",
+      "name": "LSE-ZoneB",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "load_buses": [
+        6,
+        7,
+        8,
+        10
+      ],
+      "energy_bids": {
+        "6": [
+          [
+            35.0,
+            78.0
+          ],
+          [
+            15.0,
+            32.0
+          ]
+        ],
+        "7": [
+          [
+            35.0,
+            72.0
+          ],
+          [
+            15.0,
+            28.0
+          ]
+        ],
+        "8": [
+          [
+            35.0,
+            76.0
+          ],
+          [
+            15.0,
+            33.0
+          ]
+        ],
+        "10": [
+          [
+            56.0,
+            82.0
+          ],
+          [
+            24.0,
+            36.0
+          ]
+        ]
+      },
+      "da_cost": 0.0,
+      "rt_cost": 0.0,
+      "energy_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "lse",
+      "participant_id": "LSE-C",
+      "name": "LSE-ZoneC",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "load_buses": [
+        11,
+        12,
+        13,
+        15
+      ],
+      "energy_bids": {
+        "11": [
+          [
+            35.0,
+            77.0
+          ],
+          [
+            15.0,
+            31.0
+          ]
+        ],
+        "12": [
+          [
+            35.0,
+            73.0
+          ],
+          [
+            15.0,
+            29.0
+          ]
+        ],
+        "13": [
+          [
+            35.0,
+            79.0
+          ],
+          [
+            15.0,
+            34.0
+          ]
+        ],
+        "15": [
+          [
+            56.0,
+            83.0
+          ],
+          [
+            24.0,
+            37.0
+          ]
+        ]
+      },
+      "da_cost": 0.0,
+      "rt_cost": 0.0,
+      "energy_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "lse",
+      "participant_id": "LSE-D",
+      "name": "LSE-ZoneD",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "load_buses": [
+        16,
+        18,
+        19,
+        20
+      ],
+      "energy_bids": {
+        "16": [
+          [
+            35.0,
+            74.0
+          ],
+          [
+            15.0,
+            30.0
+          ]
+        ],
+        "18": [
+          [
+            56.0,
+            81.0
+          ],
+          [
+            24.0,
+            35.0
+          ]
+        ],
+        "19": [
+          [
+            56.0,
+            84.0
+          ],
+          [
+            24.0,
+            38.0
+          ]
+        ],
+        "20": [
+          [
+            35.0,
+            70.0
+          ],
+          [
+            15.0,
+            27.0
+          ]
+        ]
+      },
+      "da_cost": 0.0,
+      "rt_cost": 0.0,
+      "energy_cost": 0.0,
+      "energy_mwh": 0.0
+    },
+    {
+      "type": "ftr",
+      "participant_id": "FTR-001",
+      "name": "GridHedge Capital",
+      "cash": 498740.0,
+      "realized_pnl": -1260.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [
+        {
+          "amount": -640.0,
+          "description": "FTR auction: 1\u219214"
+        },
+        {
+          "amount": -420.0,
+          "description": "FTR auction: 9\u219217"
+        },
+        {
+          "amount": -200.0,
+          "description": "FTR auction: 5\u219220"
+        }
+      ],
+      "ftr_pnl": 0.0,
+      "ftr_positions": [
+        {
+          "source": 1,
+          "sink": 14,
+          "mw": 80.0,
+          "auction_price": 640.0
+        },
+        {
+          "source": 9,
+          "sink": 17,
+          "mw": 60.0,
+          "auction_price": 420.0
+        },
+        {
+          "source": 5,
+          "sink": 20,
+          "mw": 40.0,
+          "auction_price": 200.0
+        }
+      ]
+    },
+    {
+      "type": "virtual",
+      "participant_id": "VIRT-001",
+      "name": "ArbitrageDesk Alpha",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "virtual_pnl": 0.0,
+      "virtual_positions": [],
+      "constraint_views": [
+        {
+          "line": 7,
+          "probability": 0.85,
+          "direction": 1
+        },
+        {
+          "line": 8,
+          "probability": 0.7,
+          "direction": 1
+        },
+        {
+          "line": 17,
+          "probability": 0.6,
+          "direction": -1
+        }
+      ]
+    },
+    {
+      "type": "congestion",
+      "participant_id": "CONG-001",
+      "name": "ConstraintAlpha LLC",
+      "cash": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "ledger": [],
+      "congestion_pnl": 0.0,
+      "constraint_views": [
+        {
+          "line": 7,
+          "probability": 0.85,
+          "direction": 1
+        },
+        {
+          "line": 8,
+          "probability": 0.7,
+          "direction": 1
+        },
+        {
+          "line": 17,
+          "probability": 0.6,
+          "direction": -1
+        },
+        {
+          "line": 27,
+          "probability": 0.55,
+          "direction": 1
+        }
+      ]
+    }
+  ]
+}

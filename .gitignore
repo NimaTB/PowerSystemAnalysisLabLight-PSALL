@@ -1,0 +1,5 @@
+# Generated graph plots
+gplots/
+venv/
+psall.egg-info/
+outputs/
