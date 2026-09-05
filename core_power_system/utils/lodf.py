@@ -12,12 +12,12 @@
 #
 #     f_m = pre-outage flow on edge m
 #
-# EOS[e,m] gives the fraction of the lost flow on
+# LODF[e,m] gives the fraction of the lost flow on
 # edge m that appears on edge e after the outage.
 #
 # Computation:
 #
-#     EOS[e,m]
+#     LODF[e,m]
 #         = PTDF[e,m]
 #           / (1 - PTDF[m,m])
 #
@@ -25,7 +25,7 @@
 #
 # and
 #
-#     EOS[m,m] = -1
+#     LODF[m,m] = -1
 #
 # indicating complete removal of the outaged edge.
 #

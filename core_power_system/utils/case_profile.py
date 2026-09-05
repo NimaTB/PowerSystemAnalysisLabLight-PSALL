@@ -331,9 +331,9 @@ if __name__ == "__main__":
     import sys
     sys.path.insert(0, "/home/claude/cp_test")
 
-    from software.core_power_system.utils.bus import Bus
-    from software.core_power_system.utils.branch import Branch
-    from software.core_power_system.utils.power_system_case import PowerSystemCase
+    from core_power_system.utils.bus import Bus
+    from core_power_system.utils.branch import Branch
+    from core_power_system.utils.power_system_case import PowerSystemCase
 
     # ------------------------------------------------------
     # BUILD A TINY 3-BUS CASE
