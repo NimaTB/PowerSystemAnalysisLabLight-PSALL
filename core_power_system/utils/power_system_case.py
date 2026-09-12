@@ -21,8 +21,8 @@ class PowerSystemCase:
         self.b_bus = None
         self.y_bus = None
         self._bus_idx = None
-        self.name = name
 
+        self.name = name
         self.base_mva = base_mva
 
         self.buses: Dict[int, Bus] = {}
@@ -224,6 +224,15 @@ class PowerSystemCase:
 
         bus_map = self.bus_index_map()
 
+        for bus in self.buses.values():
+            i = bus_map[bus.bus_id]
+
+            gs = bus.gs
+            bs = bus.bs
+
+            Y[i, i] += complex(gs, bs)
+
+
         for branch in self.branches.values():
 
             i = bus_map[branch.from_bus]
@@ -320,7 +329,7 @@ class PowerSystemCase:
             # -----------
             # internal bus
             #     |
-            #   jXd'
+            #   jX'd
             #     |
             # terminal bus
 
@@ -381,6 +390,12 @@ class PowerSystemCase:
         n = self.bus_count()
 
         B = np.zeros((n, n))
+
+        bus_map = self.bus_index_map()
+
+        for bus in self.buses.values():
+            i = bus_map[bus.bus_id]
+            B[i, i] += bus.bs
 
         for branch in self.branches.values():
 
@@ -446,7 +461,7 @@ class PowerSystemCase:
         """
         Bus-Branch incidence matrix.
         """
-        B = np.zeros((self.n, self.m), dtype=float)
+        A_inc = np.zeros((self.n, self.m), dtype=float)
 
         for branch in self.branches.values():
             l = branch.idx
@@ -454,10 +469,10 @@ class PowerSystemCase:
             i = self.buses[branch.from_bus].idx
             j = self.buses[branch.to_bus].idx
 
-            B[i, l] = 1.0
-            B[j, l] = -1.0
+            A_inc[i, l] = 1.0
+            A_inc[j, l] = -1.0
 
-        return B
+        return A_inc
 
     # ======================================================
     # BRANCH WEIGHT MATRIX
@@ -481,14 +496,14 @@ class PowerSystemCase:
     def laplacian(self) -> np.ndarray:
         """
         Weighted graph Laplacian.
-        L = B W B^T
+        L = A_inc W A_inc^T
         """
 
-        B = self.incidence()
+        A_inc = self.incidence()
 
         W = self.weight_matrix()
 
-        return B @ W @ B.T
+        return A_inc @ W @ A_inc.T
 
     # ======================================================
     # LAPLACIAN PSEUDOINVERSE
@@ -588,8 +603,8 @@ class PowerSystemCase:
 if __name__ == "__main__":
 
     import numpy as np
-    from software.core_power_system.utils.bus import Bus
-    from software.core_power_system.utils.branch import Branch
+    from core_power_system.utils.bus import Bus
+    from core_power_system.utils.branch import Branch
 
     print("\n" + "=" * 50)
     print("PowerSystemCase — Method Runner")

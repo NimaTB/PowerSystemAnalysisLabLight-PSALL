@@ -38,8 +38,7 @@ No explicit sequential-fill constraints are needed for this: a
 linear program minimizing (offer_cost - bid_value) over independently
 bounded blocks naturally fills the cheapest generation and serves
 the highest-value demand first, since that is what minimizes the
-objective. (Validated against a small hand-checked example before
-writing this solver.)
+objective.
 
 Reuses the same PTDF/LODF/N-1 contingency machinery and dual
 extraction pattern as SCEDSolver, and produces the same core output
@@ -47,7 +46,6 @@ attributes (flows, lmps, va, mu_plus, mu_minus) so it slots into
 ISOSystem / SolverState / MarketTimeline / CongestionAnalyzer the
 same way SCEDSolver does.
 
-Compatible with Python 3.8+.
 """
 
 import cvxpy as cp
@@ -440,8 +438,7 @@ class SCEDEconSolver:
 
         # any econ-generator-eligible bus not in generator_offers
         # was never a variable in this solve at all; leave its
-        # bus.pg untouched is WRONG by the same bug class found
-        # earlier in SCEDSolver -- so explicitly zero any bus that
+        # bus.pg untouched is WRONG -- so explicitly zero any bus that
         # is a case generator_buses() member but has no offer here,
         # to avoid a stale bus.pg leaking into the flow recomputation.
         offered_ids = set(gen_block_vars.keys())
@@ -475,8 +472,7 @@ class SCEDEconSolver:
         #
         # Recompute injections from CLEARED values only (never
         # from stale bus.pg/bus.pd of buses that weren't part of
-        # this solve), to avoid the phantom-injection bug found
-        # earlier in SCEDSolver. Every bus's contribution here is
+        # this solve). Every bus's contribution here is
         # either freshly written cleared dispatch/demand, or the
         # genuinely-fixed bus.pd of a non-participating bus.
         #

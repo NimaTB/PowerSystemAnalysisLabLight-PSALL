@@ -6,7 +6,7 @@
 #
 # For outage of edge m:
 #
-#     Δf = EOS[:,m] * f_m
+#     Δf = LODF[:,m] * f_m
 #
 # where
 #

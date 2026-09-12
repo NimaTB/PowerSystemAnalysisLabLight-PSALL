@@ -12,7 +12,7 @@ Bus, Branch, and PowerSystemCase objects:
     Section 3  — Fixed shunt data      (skipped — populate Bus.gs/bs if needed)
     Section 4  — Generator data
     Section 5  — Branch data
-    Section 6  — Transformer data      (2-winding only; 3-winding raises NotImplementedError)
+    Section 6  — Transformer data      (2-winding, and 3-winding via star equivalent)
 
 Sections not used by your solvers (DC lines, FACTS, switched shunts,
 inter-area transfer, etc.) are skipped silently.
@@ -34,6 +34,10 @@ Notes on v33 format
 - Generator status: field 15 (0-based col 14) — 1=in-service, 0=out.
 - Branch status:    field 13 (0-based col 12), element 0 — 1=in, 0=out.
 - Transformer winding data is on line 3 of each transformer record.
+- Two-winding transformer records span 4 lines (ID, impedance, winding 1,
+  winding 2). Three-winding transformer records span 5 lines (ID,
+  impedance, winding 1, winding 2, winding 3) and are distinguished by
+  a non-zero third bus number (K) on the ID line.
 
 References
 ----------
@@ -90,7 +94,7 @@ def _float(s: str) -> float:
     return float(s.strip())
 
 
-# PSS/E bus-type → your bus_type string
+# PSS/E bus-type → bus_type string
 _BUS_TYPE = {
     1: "PQ",
     2: "PV",
@@ -171,7 +175,7 @@ class RawParser:
         case = RawParser.load(path)
 
     The returned ``PowerSystemCase`` is fully populated and ready
-    to pass to your solvers.
+    to pass to the solvers.
     """
 
     # -----------------------------------------------------------------------
@@ -207,6 +211,13 @@ class RawParser:
 
         # Counters for auto-generating branch_ids
         self._branch_count = 0
+
+        # Counter / base id for fictitious star-point buses created for
+        # three-winding transformers. The base is computed lazily once
+        # all real buses have been parsed, so it can be placed safely
+        # above every real bus id in the case.
+        self._star_bus_count   = 0
+        self._star_bus_id_base: Optional[int] = None
 
     # -----------------------------------------------------------------------
 
@@ -529,10 +540,12 @@ class RawParser:
             WINDV2, NOMV2
 
         For two-winding transformers K=0.
-        Three-winding transformers (K≠0) are not supported and will
-        raise NotImplementedError — extend _parse_3w_transformer() if needed.
+        Three-winding transformers (K≠0) span 5 lines instead of 4
+        (an extra winding-3 data line) and are handled by
+        ``_parse_3w_transformer`` — see that method's docstring for the
+        modelling approach.
 
-        The transformer is modelled as a Branch with:
+        The two-winding transformer is modelled as a Branch with:
             r    = R1-2  (series resistance, pu on SBASE1-2)
             x    = X1-2  (series reactance)
             b    = 0     (magnetising admittance neglected unless MAG1/MAG2)
@@ -541,6 +554,11 @@ class RawParser:
             rateA= RATA1
         """
         reader = _SectionReader(self._lines, self._pos)
+
+        # Place fictitious star-point buses (for 3-winding transformers)
+        # safely above every real bus id already parsed into the case.
+        if self._star_bus_id_base is None:
+            self._star_bus_id_base = max(self._case.buses.keys(), default=0) + 900000
 
         while True:
             # ── line 1: identification ──────────────────────────────────────
@@ -558,14 +576,10 @@ class RawParser:
             stat     = _int(f1[11]) if len(f1) > 11 else 1
 
             if k != 0:
-                # Three-winding — consume the remaining 3 lines and skip
-                for _ in range(3):
-                    try:
-                        raw = self._lines[reader.pos]
-                        reader._pos += 1          # advance manually
-                    except IndexError:
-                        break
-                continue   # or raise NotImplementedError if you need 3W
+                # Three-winding transformer — handled separately since it
+                # spans 5 lines and is modelled with a star-point bus.
+                self._parse_3w_transformer(f1, reader)
+                continue
 
             # ── line 2: impedance ───────────────────────────────────────────
             line2_raw = self._lines[reader.pos]
@@ -618,6 +632,172 @@ class RawParser:
             self._case.add_edge(br)
 
         self._pos = reader.pos
+
+    # -----------------------------------------------------------------------
+    # THREE-WINDING TRANSFORMERS
+    # -----------------------------------------------------------------------
+
+    def _parse_3w_transformer(self, f1: List[str], reader: "_SectionReader"):
+        """
+        Parse a three-winding transformer record.
+
+        ``f1`` is the already-parsed field list of line 1 (the ID line);
+        ``reader`` is positioned right after line 1, so this method reads
+        the remaining 4 lines of the record directly off ``self._lines``.
+
+        v33 three-winding transformer record layout:
+
+        Line 1  (identification):
+            I, J, K, CKT, CW, CZ, CM, MAG1, MAG2, NMETR, 'NAME', STAT,
+            O1, F1, O2, F2, O3, F3, O4, F4, 'VECGRP'
+
+        Line 2  (impedances, star-point voltage/angle):
+            R1-2, X1-2, SBASE1-2, R2-3, X2-3, SBASE2-3,
+            R3-1, X3-1, SBASE3-1, VMSTAR, ANSTAR
+
+        Line 3  (winding 1 data):
+            WINDV1, NOMV1, ANG1, RATA1, RATB1, RATC1, COD1, CONT1, ...
+
+        Line 4  (winding 2 data):
+            WINDV2, NOMV2, ANG2, RATA2, RATB2, RATC2, COD2, CONT2, ...
+
+        Line 5  (winding 3 data):
+            WINDV3, NOMV3, ANG3, RATA3, RATB3, RATC3, COD3, CONT3, ...
+
+        Modelling
+        ---------
+        The unit is represented with the standard star ("T") equivalent:
+        a fictitious internal bus is created at the star point, and three
+        two-winding branches connect buses I, J, K to it. The star-leg
+        impedances are obtained from the three measured inter-winding
+        impedances (each converted onto the case's system MVA base,
+        assuming nominal voltage bases) via the usual delta -> star
+        conversion:
+
+            Z1 = 0.5 * (Z12 + Z31 - Z23)
+            Z2 = 0.5 * (Z12 + Z23 - Z31)
+            Z3 = 0.5 * (Z23 + Z31 - Z12)
+
+        Since Z12 = Z1 + Z2, Z23 = Z2 + Z3, Z31 = Z3 + Z1 is a linear
+        system, R and X can be solved independently with the same
+        formulas. Each leg's tap ratio is WINDVn / VMSTAR (the star bus
+        is nominally 1.0 pu, so this reduces to WINDVn when VMSTAR is
+        left at its default of 1.0), and each leg's phase shift is that
+        winding's ANGn.
+
+        The star-point bus is given a synthetic id, offset well above
+        every real bus id in the case (see ``self._star_bus_id_base``),
+        to avoid collisions.
+        """
+        from_bus  = _int(f1[0])
+        to_bus    = _int(f1[1])
+        third_bus = _int(f1[2])
+        ckt       = f1[3]       if len(f1) > 3  else "1"
+        stat      = _int(f1[11]) if len(f1) > 11 else 1
+
+        # ── line 2: impedances ──────────────────────────────────────────────
+        line2 = _strip_comment(self._lines[reader.pos]); reader._pos += 1
+        f2 = _fields(line2)
+
+        r12     = _float(f2[0]) if len(f2) > 0 else 0.0
+        x12     = _float(f2[1]) if len(f2) > 1 else 0.01
+        sbase12 = _float(f2[2]) if len(f2) > 2 else self._case.base_mva
+        r23     = _float(f2[3]) if len(f2) > 3 else 0.0
+        x23     = _float(f2[4]) if len(f2) > 4 else 0.01
+        sbase23 = _float(f2[5]) if len(f2) > 5 else self._case.base_mva
+        r31     = _float(f2[6]) if len(f2) > 6 else 0.0
+        x31     = _float(f2[7]) if len(f2) > 7 else 0.01
+        sbase31 = _float(f2[8]) if len(f2) > 8 else self._case.base_mva
+        vmstar  = _float(f2[9])  if len(f2) > 9  else 1.0
+        anstar  = _float(f2[10]) if len(f2) > 10 else 0.0
+
+        # ── line 3: winding 1 ───────────────────────────────────────────────
+        line3 = _strip_comment(self._lines[reader.pos]); reader._pos += 1
+        f3 = _fields(line3)
+        windv1 = _float(f3[0]) if len(f3) > 0 else 1.0
+        ang1   = _float(f3[2]) if len(f3) > 2 else 0.0
+        rata1  = _float(f3[3]) if len(f3) > 3 else 9999.0
+
+        # ── line 4: winding 2 ───────────────────────────────────────────────
+        line4 = _strip_comment(self._lines[reader.pos]); reader._pos += 1
+        f4 = _fields(line4)
+        windv2 = _float(f4[0]) if len(f4) > 0 else 1.0
+        ang2   = _float(f4[2]) if len(f4) > 2 else 0.0
+        rata2  = _float(f4[3]) if len(f4) > 3 else 9999.0
+
+        # ── line 5: winding 3 ───────────────────────────────────────────────
+        line5 = _strip_comment(self._lines[reader.pos]); reader._pos += 1
+        f5 = _fields(line5)
+        windv3 = _float(f5[0]) if len(f5) > 0 else 1.0
+        ang3   = _float(f5[2]) if len(f5) > 2 else 0.0
+        rata3  = _float(f5[3]) if len(f5) > 3 else 9999.0
+
+        if stat != 1:
+            return    # whole unit out of service — nothing to add
+
+        for bus_id in (from_bus, to_bus, third_bus):
+            if bus_id not in self._case.buses:
+                raise ValueError(
+                    f"3-winding transformer record references unknown bus {bus_id}"
+                )
+
+        # ── convert each inter-winding impedance onto the system MVA base ──
+        sbase_sys = self._case.base_mva
+
+        def _to_system_base(r, x, sbase_given):
+            sbase_given = sbase_given if sbase_given > 1e-8 else sbase_sys
+            scale = sbase_sys / sbase_given
+            return r * scale, x * scale
+
+        r12, x12 = _to_system_base(r12, x12, sbase12)
+        r23, x23 = _to_system_base(r23, x23, sbase23)
+        r31, x31 = _to_system_base(r31, x31, sbase31)
+
+        # ── delta -> star conversion for the three legs ─────────────────────
+        r1 = 0.5 * (r12 + r31 - r23)
+        x1 = 0.5 * (x12 + x31 - x23)
+        r2 = 0.5 * (r12 + r23 - r31)
+        x2 = 0.5 * (x12 + x23 - x31)
+        r3 = 0.5 * (r23 + r31 - r12)
+        x3 = 0.5 * (x23 + x31 - x12)
+
+        # ── fictitious star-point bus ────────────────────────────────────────
+        self._star_bus_count += 1
+        star_id  = self._star_bus_id_base + self._star_bus_count
+        star_bus = Bus(bus_id=star_id, idx=len(self._case.buses),
+                        name=f"STAR-{from_bus}-{to_bus}-{third_bus}")
+        star_bus.bus_type = "PQ"
+        star_bus.vm   = vmstar
+        star_bus.va   = anstar
+        star_bus.vmax = 1.5
+        star_bus.vmin = 0.5
+        self._case.add_bus(star_bus)
+
+        # ── one branch per winding, from real bus -> star bus ───────────────
+        legs = [
+            (from_bus,  r1, x1, windv1, ang1, rata1),
+            (to_bus,    r2, x2, windv2, ang2, rata2),
+            (third_bus, r3, x3, windv3, ang3, rata3),
+        ]
+
+        for bus_id, r, x, windv, ang, rate in legs:
+            self._branch_count += 1
+            branch_id = self._branch_count
+            name      = f"Tr3-{from_bus}-{to_bus}-{third_bus}-{ckt}-leg{bus_id}"
+
+            br          = Branch(branch_id=branch_id, from_bus=bus_id,
+                                 to_bus=star_id, idx=branch_id - 1, name=name)
+            br.r        = r
+            br.x        = x if abs(x) > 1e-8 else 1e-4
+            br.b        = 0.0
+            br.tap      = windv / vmstar if abs(vmstar) > 1e-8 else windv
+            br.shift    = ang
+            br.rateA    = rate
+            br.flow_max =  rate
+            br.flow_min = -rate
+            br.weight   = 1.0 / br.x
+
+            self._case.add_edge(br)
 
     # -----------------------------------------------------------------------
     # POST-PROCESSING

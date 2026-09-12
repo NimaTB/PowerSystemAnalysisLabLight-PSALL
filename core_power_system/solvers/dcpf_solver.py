@@ -107,7 +107,7 @@ class DCPFSolver:
         for bus in sorted(buses, key=lambda b: b.bus_id):
             pg     = float(getattr(bus, "pg", 0.0))
             pd     = float(bus.pd)
-            va_deg = float(getattr(bus, "va", 0.0)) * (180.0 / math.pi)
+            va_deg = float(getattr(bus, "va", 0.0)) #* (180.0 / math.pi)
             print(
                 f"{bus.bus_id:5d}"
                 f"{getattr(bus, 'name', ''):>12}"

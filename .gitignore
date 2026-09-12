@@ -3,3 +3,4 @@ gplots/
 venv/
 psall.egg-info/
 outputs/
+examples/

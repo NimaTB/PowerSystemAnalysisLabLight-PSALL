@@ -1,7 +1,6 @@
 from typing import Any, Callable, Dict, Optional, Sequence
 import numpy as np
 
-
 # ==========================================================
 # TYPE ALIASES
 # ==========================================================
@@ -18,23 +17,22 @@ VectorLike = Sequence[float]
 class Branch:
 
     def __init__(
-        self,
-        branch_id: BranchID,
-        from_bus: BusID,
-        to_bus: BusID,
-        idx: Optional[int] = None,
-        name: Optional[str] = None,
+            self,
+            branch_id: BranchID,
+            from_bus: BusID,
+            to_bus: BusID,
+            idx: Optional[int] = None,
+            name: Optional[str] = None,
     ):
+        self.branch_id = branch_id
 
-        self.branch_id: BranchID = branch_id
+        self.from_bus = from_bus
 
-        self.from_bus: BusID = from_bus
+        self.to_bus = to_bus
 
-        self.to_bus: BusID = to_bus
+        self.idx = idx
 
-        self.idx: Optional[int] = idx
-
-        self.name: str = (
+        self.name = (
             name
             if name is not None
             else str(branch_id)
@@ -63,15 +61,13 @@ class Branch:
 
         self.p_flow = 0.0
         self.q_flow = 0.0
-        self.flow = 0.0 # active power flow
-
+        self.flow = 0.0  # active power flow
 
     # ======================================================
     # REPRESENTATION
     # ======================================================
 
     def __repr__(self) -> str:
-
         return (
             f"Branch("
             f"branch_id={self.branch_id}, "
@@ -79,4 +75,3 @@ class Branch:
             f"from_bus={self.from_bus}, "
             f"to_bus={self.to_bus}, "
         )
-

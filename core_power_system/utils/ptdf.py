@@ -13,7 +13,7 @@
 #
 # PTDF is derived from:
 #
-#     H = W Aᵀ L⁺
+#     PTDF = W Aᵀ L⁺
 #
 # where
 #
@@ -24,7 +24,7 @@
 #
 # Interpretation:
 #
-#     H[e,i]
+#     PTDF[e,i]
 #
 # gives the change in flow on edge e caused by
 # a unit injection at node i balanced by the
